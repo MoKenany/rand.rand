@@ -305,4 +305,67 @@ docker exec jenkins cat /var/jenkins_home/secrets/initialAdminPassword
 
 ## Monitoring (Prometheus & Grafana)
 
-TODO: team member to add this section.
+A lightweight monitoring stack lives in `k8s/monitoring/` and runs in the `monitoring` namespace on the cluster.
+
+### Components
+
+| Component | What it collects |
+|---|---|
+| **Prometheus** (v3.2.1) | Scrapes every target below, evaluates alert rules, keeps 3 days / 1 GB of data |
+| **Grafana** (11.5.2) | Three provisioned dashboards in the **E-Commerce** folder |
+| **Node Exporter** (DaemonSet) | Host CPU, memory, disk and network on the Master and the Worker |
+| **kubelet / cAdvisor** | CPU and memory per pod (used for HPA and resource evidence) |
+| **kube-state-metrics** | Pods, deployments, restarts, resource requests/limits and HPA state |
+| **Blackbox Exporter** | HTTP availability checks of web, the five APIs and the ingress path |
+| **FastAPI Instrumentator** | Request count, status codes and latency of product, user, order, payment and search |
+
+The backend services serve `/metrics` on an **internal port 9000**, which the Ingress does not route, so the metrics are not reachable from the ALB. Health-check calls to `/` are excluded from the request metrics.
+
+### Dashboards
+
+- **Infrastructure Overview:** node CPU, memory, disk, network, load, targets up/down.
+- **Kubernetes Workloads:** running/pending pods, restarts, pod CPU and memory, CPU vs request (what the HPA scales on), memory vs limit, HPA current/desired/max replicas, CPU throttling.
+- **E-Commerce Application Performance:** availability % (NFR-04, 99% target), p95 latency (NFR-01, 500 ms target), 5xx ratio, request rate, p95/p99 per service, blackbox checks.
+
+Set the Grafana time range to the test window to read the availability and p95 values for that test.
+
+### Alerts
+
+Visible in Prometheus under **Alerts** (no email/Slack receiver is configured): target down, high node CPU/memory/disk, CrashLoopBackOff, frequent restarts, unavailable replicas, pod memory near limit, endpoint down, 5xx ratio above 5%, p95 latency above 500 ms.
+
+### Ports
+
+| Service | NodePort | Access |
+|---|---:|---|
+| Grafana | 32000 | Allowed IPs only (`allowed_cidr_blocks`) |
+| Prometheus | 32090 | Allowed IPs only (`allowed_cidr_blocks`) |
+
+The Terraform worker Security Group already opens these ports to `allowed_cidr_blocks` only. Never open them to `0.0.0.0/0`: Prometheus has no login.
+
+### Installation
+
+Monitoring is deployed separately from the application Jenkins pipeline (`rollback.sh` runs `kubectl apply -f k8s/`, which does not include `k8s/monitoring/`). From the repository root, on a machine with cluster access:
+
+```bash
+read -rsp "Grafana admin password: " GRAFANA_ADMIN_PASSWORD; echo
+export GRAFANA_ADMIN_PASSWORD
+./k8s/monitoring/install.sh
+unset GRAFANA_ADMIN_PASSWORD
+```
+
+The script shows the current kubectl context and asks for confirmation, checks that NodePorts 32000/32090 are free, stores the Grafana password only in a Kubernetes Secret, and restarts Prometheus/Grafana when it is re-run so configuration changes take effect.
+
+The application metrics need the services rebuilt with the new dependencies, which the normal Jenkins pipeline does after this branch is merged.
+
+### Verification
+
+```bash
+kubectl get pods,svc,ds -n monitoring
+kubectl get pods -n ecommerce -o wide
+```
+
+Open Prometheus at `http://<WORKER_PUBLIC_IP>:32090` → **Status → Targets**: `prometheus`, `node-exporter` (2), `kubelet-cadvisor` (2), `kube-state-metrics`, `ecommerce-pods` (5) and `blackbox-http` (8) should be **UP**. Open Grafana at `http://<WORKER_PUBLIC_IP>:32000` (user `admin`) → **Dashboards → E-Commerce**.
+
+`kubectl top` and the HPA need **metrics-server**, which is separate from Prometheus.
+
+See [`k8s/monitoring/README.md`](k8s/monitoring/README.md) for resource limits, troubleshooting and limitations.
