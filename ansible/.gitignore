@@ -1,0 +1,11 @@
+# Real inventory
+inventory/hosts.ini
+
+# Private keys and credentials
+*.pem
+*.key
+*private*
+vault-password-file
+
+# Sensitive variables
+secrets.yml

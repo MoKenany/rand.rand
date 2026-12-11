@@ -1,0 +1,14 @@
+.env
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Environment secrets
+.env
+
+.terraform/
+*.tfstate
+*.tfstate.*
+terraform.tfvars
+*.pem

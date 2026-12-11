@@ -1,0 +1,87 @@
+
+---
+- name: Create APT keyrings directory
+  ansible.builtin.file:
+    path: /etc/apt/keyrings
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Download Kubernetes repository signing key
+  ansible.builtin.get_url:
+    url: "https://pkgs.k8s.io/core:/stable:/v{{ kubernetes_version }}/deb/Release.key"
+    dest: /etc/apt/keyrings/kubernetes-apt-keyring.asc
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Convert Kubernetes signing key to GPG keyring
+  ansible.builtin.command:
+    cmd: >
+      gpg --dearmor --yes
+      -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+      /etc/apt/keyrings/kubernetes-apt-keyring.asc
+    creates: /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+
+- name: Configure Kubernetes APT repository
+  ansible.builtin.copy:
+    dest: /etc/apt/sources.list.d/kubernetes.list
+    content: |
+      deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v{{ kubernetes_version }}/deb/ /
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Update APT cache
+  ansible.builtin.apt:
+    update_cache: true
+
+- name: Install kubelet and kubeadm
+  ansible.builtin.apt:
+    name:
+      - kubelet
+      - kubeadm
+    state: present
+
+- name: Install kubectl on control plane
+  ansible.builtin.apt:
+    name: kubectl
+    state: present
+  when: inventory_hostname in groups['control_plane']
+
+- name: Hold kubelet and kubeadm packages
+  ansible.builtin.dpkg_selections:
+    name: "{{ item }}"
+    selection: hold
+  loop:
+    - kubelet
+    - kubeadm
+
+- name: Hold kubectl package on control plane
+  ansible.builtin.dpkg_selections:
+    name: kubectl
+    selection: hold
+  when: inventory_hostname in groups['control_plane']
+
+- name: Enable and start kubelet
+  ansible.builtin.systemd:
+    name: kubelet
+    enabled: true
+    state: started
+
+- name: Verify kubeadm version
+  ansible.builtin.command: kubeadm version -o short
+  register: kubeadm_version
+  changed_when: false
+
+- name: Verify kubelet version
+  ansible.builtin.command: kubelet --version
+  register: kubelet_version
+  changed_when: false
+
+- name: Display Kubernetes component versions
+  ansible.builtin.debug:
+    msg:
+      - "{{ kubeadm_version.stdout }}"
+      - "{{ kubelet_version.stdout }}"

@@ -1,0 +1,19 @@
+---
+- name: Download Flannel Kubernetes manifest
+  ansible.builtin.get_url:
+    url: "https://github.com/flannel-io/flannel/releases/download/v0.28.10/kube-flannel.yml"
+    dest: /home/ubuntu/kube-flannel.yml
+    owner: ubuntu
+    group: ubuntu
+    mode: '0644'
+
+- name: Apply Flannel network plugin
+  ansible.builtin.command:
+    cmd: kubectl apply -f /home/ubuntu/kube-flannel.yml
+  become_user: ubuntu
+  environment:
+    KUBECONFIG: /home/ubuntu/.kube/config
+  register: flannel_apply
+  changed_when: >
+    'created' in flannel_apply.stdout or
+    'configured' in flannel_apply.stdout

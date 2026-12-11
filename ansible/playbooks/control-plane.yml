@@ -1,0 +1,13 @@
+---
+- name: Initialize Kubernetes Control Plane
+  hosts: control_plane
+  become: true
+  gather_facts: true
+
+  vars_files:
+    - ../group_vars/all.yml
+
+  roles:
+    - docker
+    - control_plane
+    - flannel
