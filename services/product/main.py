@@ -1,7 +1,16 @@
+from prometheus_client import start_http_server
+from prometheus_fastapi_instrumentator import Instrumentator
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI(title="Product Service")
+
+# --- Prometheus metrics (monitoring) ---
+# Served on an internal port so /metrics is NOT reachable through the public
+# Ingress (/api/<service>/...). Health-check calls to / are not counted.
+Instrumentator(excluded_handlers=["^/$", "^/metrics$"]).instrument(app)
+start_http_server(9000)
+# --- end Prometheus metrics ---
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:8080"],

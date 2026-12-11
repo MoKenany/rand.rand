@@ -10,6 +10,10 @@ spec:
   template:
     metadata:
       labels: {app: user}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/path: "/metrics"
+        prometheus.io/port: "9000"
     spec:
       containers:
         - name: user
