@@ -1,8 +1,0 @@
----
-kubernetes_version: "1.36"
-pod_network_cidr: "10.244.0.0/16"
-
-master_private_ip: "10.0.1.235"
-worker_private_ip: "10.0.2.176"
-
-ansible_user: ubuntu

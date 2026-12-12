@@ -1,0 +1,32 @@
+{
+  "name": "fall-detection-digital-twin",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interactive digital twin of the ESP32 + MPU6050 fall-detection hardware: 3D model, faithful firmware emulation, saved scenarios and live Web Serial link.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "build:single": "vite build --mode single",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MoKenany/rand.rand.git"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/three": "^0.187.0",
+    "typescript": "^5.9.0",
+    "vite": "^6.4.6",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^3.2.7"
+  },
+  "dependencies": {
+    "@fontsource/inter": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "three": "^0.187.0"
+  }
+}

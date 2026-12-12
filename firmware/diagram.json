@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "author": "Mohamedaccs",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "wokwi-breadboard", "id": "bb2", "top": -51, "left": -112.4, "attrs": {} },
+    {
+      "type": "board-esp32-devkit-c-v4",
+      "id": "esp",
+      "top": -270.46,
+      "left": 118.9,
+      "rotate": 90,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-buzzer",
+      "id": "bz1",
+      "top": 5.1,
+      "left": 218.1,
+      "rotate": 270,
+      "attrs": { "volume": "1" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn1",
+      "top": 28.2,
+      "left": 425.4,
+      "rotate": 90,
+      "attrs": { "color": "black", "xray": "1" }
+    },
+    {
+      "type": "board-ssd1306",
+      "id": "oled1",
+      "top": 31.94,
+      "left": 9.83,
+      "attrs": { "i2cAddress": "0x3c" }
+    },
+    {
+      "type": "wokwi-mpu6050",
+      "id": "imu1",
+      "top": -140.78,
+      "left": -84.92,
+      "rotate": 90,
+      "attrs": {}
+    }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+    [ "oled1:GND", "bb2:15t.d", "black", [ "v0" ] ],
+    [ "oled1:VCC", "bb2:16t.c", "red", [ "v0" ] ],
+    [ "oled1:SDA", "esp:21", "green", [ "h0.07", "v-115.2", "h124.8" ] ],
+    [ "oled1:SCL", "esp:22", "limegreen", [ "v-124.8", "h163.5" ] ],
+    [ "imu1:SDA", "esp:18", "green", [ "h28.8", "v0.08", "h163.2" ] ],
+    [ "imu1:SCL", "esp:19", "limegreen", [ "h0" ] ],
+    [ "bz1:2", "bb2:41t.e", "red", [ "h0" ] ],
+    [ "bz1:1", "bb2:41b.f", "black", [ "h0" ] ],
+    [ "bb2:41t.a", "esp:23", "white", [ "v-57.6", "h-57.6" ] ],
+    [ "esp:GND.2", "bb2:tn.50", "black", [ "h259.2", "v86.5" ] ],
+    [ "esp:3V3", "bb2:tp.50", "red", [ "h240", "v172.65" ] ],
+    [ "bb2:41b.g", "bb2:tn.35", "black", [ "h19.2", "v-105.5" ] ],
+    [ "esp:4", "bb2:57t.b", "white", [ "v48", "h316.8", "v76.8" ] ],
+    [ "bb2:59b.i", "bb2:tn.49", "black", [ "h28.8", "v-115.2", "h-18.4" ] ],
+    [ "bb2:16t.a", "bb2:tp.12", "red", [ "v0" ] ],
+    [ "bb2:15t.a", "bb2:tn.11", "black", [ "v0" ] ],
+    [ "oled1:GND", "bb2:15t.e", "", [ "$bb" ] ],
+    [ "oled1:VCC", "bb2:16t.e", "", [ "$bb" ] ],
+    [ "oled1:SCL", "bb2:17t.e", "", [ "$bb" ] ],
+    [ "oled1:SDA", "bb2:18t.e", "", [ "$bb" ] ],
+    [ "btn1:1.l", "bb2:59t.c", "", [ "$bb" ] ],
+    [ "btn1:2.l", "bb2:57t.c", "", [ "$bb" ] ],
+    [ "btn1:1.r", "bb2:59b.h", "", [ "$bb" ] ],
+    [ "btn1:2.r", "bb2:57b.h", "", [ "$bb" ] ],
+    [ "bb2:tp.26", "bb2:tp.25", "red", [ "v0" ] ],
+    [ "bb2:tn.26", "bb2:tn.25", "black", [ "v0" ] ],
+    [ "imu1:VCC", "bb2:tp.6", "red", [ "h9.6", "v38.48" ] ],
+    [ "imu1:GND", "bb2:tn.7", "black", [ "h0" ] ]
+  ],
+  "dependencies": {}
+}

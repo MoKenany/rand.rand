@@ -1,7 +1,0 @@
-
----
-- name: Join worker to Kubernetes cluster
-  ansible.builtin.command:
-    cmd: "{{ hostvars[groups['control_plane'][0]].kubeadm_join_command.stdout }} --cri-socket unix:///run/containerd/containerd.sock"
-  when: not worker_kubelet_conf.stat.exists
-  no_log: true

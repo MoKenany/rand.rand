@@ -1,4 +1,0 @@
-
----
-- name: Apply sysctl settings
-  ansible.builtin.command: sysctl --system
