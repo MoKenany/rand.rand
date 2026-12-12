@@ -161,11 +161,24 @@ $<HTMLInputElement>("fileImport").addEventListener("change", async (e) => {
     const arr = JSON.parse(await f.text()) as Scenario[];
     const cur = loadCustom(); for (const s of arr) if (s && s.id && s.motion) { s.category = "custom"; cur.push(s); }
     saveCustom(cur); renderScenarios();
-  } catch { alert("Not a valid scenario file."); }
+  } catch { toast("Not a valid scenario file."); }
 });
 function download(name: string, data: string, type: string) {
-  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([data], { type })); a.download = name; a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  try {
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([data], { type })); a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  } catch { /* downloads blocked (sandboxed frame) */ }
+  // also copy, so it works where downloads are blocked
+  navigator.clipboard?.writeText(data).then(() => toast(`${name}: downloaded / copied to clipboard`), () => toast(`${name}: download started`));
+}
+function toast(msg: string) {
+  const t = document.createElement("div");
+  t.textContent = msg;
+  Object.assign(t.style, { position: "fixed", bottom: "18px", left: "50%", transform: "translateX(-50%)", background: "#0d1628", border: "1px solid #2de2c8", color: "#e6edf7", padding: "8px 14px", borderRadius: "10px", zIndex: "50", fontSize: "12.5px" });
+  document.body.appendChild(t); setTimeout(() => t.remove(), 2600);
+}
+function ask(q: string, def: string): string {
+  try { const r = window.prompt(q, def); return r && r.trim() ? r.trim() : def; } catch { return def; }
 }
 
 // ------------------------------------------------------------------ top controls
@@ -368,7 +381,7 @@ $("btnRecStop").addEventListener("click", () => {
     if (e.v && down === null) down = e.t;
     if (!e.v && down !== null) { presses.push({ t: down, hold: Math.max(0.05, e.t - down) }); down = null; }
   }
-  const name = prompt("Name for this scenario:", `My scenario ${loadCustom().length + 1}`) || `My scenario ${loadCustom().length + 1}`;
+  const name = ask("Name for this scenario:", `My scenario ${loadCustom().length + 1}`);
   const draft: Scenario = { id: "c" + Date.now(), title: name, icon: "⭐", category: "custom", description: "Recorded in the sandbox.", duration: dur, motion, presses, expect: { finalFall: false } };
   const res = runScenario(draft, sim.range);
   const key = res.serial.filter((l) => !l.startsWith("Acc: ") && l !== "System started");
