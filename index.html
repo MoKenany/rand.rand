@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fall Detection · Digital Twin</title>
+  <meta name="claude:search" content="Interactive digital twin of an ESP32 fall-detection wearable with an MPU6050 accelerometer, OLED, buzzer and push button. A dark 3D circuit view, live acceleration charts, a serial monitor and a line-by-line firmware emulator. Load saved fall scenarios, run tests, drive the sensor in a sandbox or mirror a real board. Similar to a Wokwi simulation dashboard." />
+  <meta name="description" content="Interactive digital twin of the ESP32 + MPU6050 fall-detection wearable." />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">◉</div>
+      <div>
+        <div class="title">FALL DETECTION <span>DIGITAL TWIN</span></div>
+        <div class="subtitle">ESP32 · MPU6050 · SSD1306 · Buzzer · Push button — firmware <code>fall_detection.ino</code></div>
+      </div>
+    </div>
+    <div class="state-pill" id="statePill"><span class="dot"></span><span id="stateText">BOOTING</span></div>
+    <div class="controls">
+      <button id="btnReset" title="Reset (R)">⟲</button>
+      <button id="btnPlay" class="primary" title="Play / pause (Space)">❚❚</button>
+      <button id="btnStep" title="Step 10 ms (.)">⏭</button>
+      <label class="sel">Speed
+        <select id="selSpeed"><option>0.25</option><option>0.5</option><option selected>1</option><option>2</option><option>4</option></select>
+      </label>
+      <label class="sel" title="MPU6050 accelerometer full-scale range. The firmware never sets it, so the chip stays at its ±2 g default.">Accel range
+        <select id="selRange"><option value="2" selected>±2 g (as-is)</option><option value="4">±4 g</option><option value="8">±8 g (fix)</option><option value="16">±16 g</option></select>
+      </label>
+      <button id="btnSound" title="Buzzer sound">🔇</button>
+      <div class="clock"><span id="simClock">0.000 s</span><small id="modeChip">SIM</small></div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="left panel-col">
+      <section class="card">
+        <div class="card-h"><h2>Scenarios</h2><button id="btnRunAll" class="small">Run all tests</button></div>
+        <div id="testSummary" class="test-summary"></div>
+        <div id="scenarioList" class="scen-list"></div>
+      </section>
+      <section class="card">
+        <div class="card-h"><h2>My scenarios</h2>
+          <div class="row-btns"><button id="btnImport" class="small">Import</button><button id="btnExport" class="small">Export</button></div>
+        </div>
+        <div id="customList" class="scen-list"></div>
+        <p class="hint">Record your own scenario in <b>Sandbox</b> (right panel) — it is saved in this browser.</p>
+        <input type="file" id="fileImport" accept="application/json" hidden />
+      </section>
+    </aside>
+
+    <section class="center">
+      <div class="viewport card" id="viewport">
+        <div class="tabs vtabs">
+          <button class="tab active" data-view="3d">3D twin</button>
+          <button class="tab" data-view="photo">Wokwi circuit</button>
+          <button class="tab" data-view="pins">Pin map</button>
+        </div>
+        <div class="cam-btns" id="camBtns">
+          <button data-cam="overview">Overview</button><button data-cam="top">Top</button><button data-cam="esp">ESP32</button>
+          <button data-cam="mpu">Sensor</button><button data-cam="oled">OLED</button><button data-cam="io">Buzzer & button</button>
+        </div>
+        <div id="three" class="view active"></div>
+        <div id="photoView" class="view"><img id="wokwiImg" alt="Wokwi circuit" /></div>
+        <div id="pinView" class="view"></div>
+        <div class="pip wearer-pip"><div class="pip-h">WEARER</div><canvas id="wearer" width="360" height="240"></canvas></div>
+        <div class="pip oled-pip"><div class="pip-h">OLED 128×64 · live</div><canvas id="oled" width="256" height="128"></canvas></div>
+        <div id="tooltip" class="tooltip"></div>
+        <div id="scenarioBanner" class="banner"></div>
+      </div>
+      <div class="charts card">
+        <div class="card-h"><h2>Acceleration as read by the firmware</h2>
+          <div class="legend"><span class="lg mag">|a|</span><span class="lg thr">2.5 g impact</span><span class="lg band">0.8–1.2 g still</span><span class="lg sat">saturated</span></div>
+        </div>
+        <canvas id="chartMag"></canvas>
+        <div class="card-h sub"><h3>Per-axis (g) · dashed lines = range limit</h3><div class="legend"><span class="lg ax">ax</span><span class="lg ay">ay</span><span class="lg az">az</span></div></div>
+        <canvas id="chartAxes"></canvas>
+      </div>
+    </section>
+
+    <aside class="right panel-col">
+      <section class="card">
+        <div class="tabs rtabs">
+          <button class="tab active" data-rt="state">Live state</button>
+          <button class="tab" data-rt="sandbox">Sandbox</button>
+          <button class="tab" data-rt="live">Real device</button>
+        </div>
+        <div class="rt-pane active" id="rt-state"></div>
+        <div class="rt-pane" id="rt-sandbox"></div>
+        <div class="rt-pane" id="rt-live"></div>
+      </section>
+      <section class="card grow">
+        <div class="tabs btabs">
+          <button class="tab active" data-bt="serial">Serial monitor</button>
+          <button class="tab" data-bt="code">Firmware (live line)</button>
+        </div>
+        <div class="bt-pane active" id="bt-serial">
+          <div class="serial-tools">
+            <label><input type="checkbox" id="chkStatus" checked /> status lines</label>
+            <label><input type="checkbox" id="chkAuto" checked /> autoscroll</label>
+            <button id="btnClearSerial" class="small">Clear</button>
+            <button id="btnSaveSerial" class="small">Save .txt</button>
+            <span class="baud">115200 baud</span>
+          </div>
+          <div id="serial" class="serial"></div>
+        </div>
+        <div class="bt-pane" id="bt-code"><div id="code" class="codeview"></div></div>
+      </section>
+    </aside>
+  </main>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

@@ -1,6 +1,0 @@
----
-- import_playbook: prerequisites.yml
-
-- import_playbook: control-plane.yml
-
-- import_playbook: worker.yml

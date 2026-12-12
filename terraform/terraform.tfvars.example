@@ -1,3 +1,0 @@
-key_name            = "ecommerce-key"
-db_password         = "change-me-please"
-allowed_cidr_blocks = ["1.2.3.4/32"]

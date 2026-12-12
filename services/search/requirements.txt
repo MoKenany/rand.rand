@@ -1,5 +1,0 @@
-fastapi
-uvicorn[standard]
-httpx
-prometheus-fastapi-instrumentator>=7.0,<8.0
-prometheus-client>=0.20,<1.0
